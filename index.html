@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Þ Clicker</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#111,#1e1e35);
+  color:white;
+  display:flex;
+  min-height:100vh;
+  overflow:hidden;
+}
+
+.game{
+  flex:1;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+
+#thornBox{
+  width:150px;
+  height:150px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:80px;
+  font-weight:bold;
+  border:3px solid white;
+  border-radius:25px;
+  cursor:pointer;
+  user-select:none;
+  transition:0.15s;
+}
+
+#thornBox:hover{
+  transform:scale(1.05);
+  background:rgba(255,255,255,0.1);
+}
+
+#thornBox:active{
+  transform:scale(0.95);
+}
+
+.shop{
+  width:300px;
+  background:rgba(255,255,255,0.06);
+  padding:15px;
+  border-left:2px solid rgba(255,255,255,0.2);
+  overflow-y:auto;
+}
+
+.shop h2{
+  text-align:center;
+}
+
+.upgrade{
+  background:rgba(255,255,255,0.1);
+  padding:10px;
+  margin:10px 0;
+  border-radius:12px;
+}
+
+.upgrade button{
+  width:100%;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:bold;
+  margin-top:5px;
+  background:white;
+}
+
+#stats{
+  margin-top:20px;
+  font-size:20px;
+}
+
+.particle{
+  position:absolute;
+  font-size:22px;
+  pointer-events:none;
+  animation: fly 0.5s linear forwards;
+}
+
+@keyframes fly{
+  from{
+    opacity:1;
+    transform:translate(0,0) scale(1);
+  }
+
+  to{
+    opacity:0;
+    transform:translate(var(--x), var(--y)) scale(0.5);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <h1>⚡ Þ Clicker ⚡</h1>
+
+  <div id="thornBox" onclick="clickThorn(event)">
+    Þ
+  </div>
+
+  <div id="stats">
+    Þ: <span id="points">0</span><br>
+    Power: <span id="power">1</span><br>
+    Multiplier: <span id="multi">1</span><br>
+    Auto: <span id="auto">0</span>/sec
+  </div>
+
+</div>
+
+<div class="shop">
+
+  <h2>🛒 Shop</h2>
+
+  <div class="upgrade">
+    <div>💪 +1 Power</div>
+    <div id="powerCost">Cost: 10 Þ</div>
+    <button onclick="buyPower()">↑ Buy</button>
+  </div>
+
+  <div class="upgrade">
+    <div>⚡ Multiplier</div>
+    <div id="multiCost">Cost: 50 Þ</div>
+    <button onclick="buyMulti()">Buy</button>
+  </div>
+
+  <div class="upgrade">
+    <div>🧲 Auto Þ</div>
+    <div id="autoCost">Cost: 100 Þ</div>
+    <button onclick="buyAuto()">Buy</button>
+  </div>
+
+  <div class="upgrade">
+    <div>🚀 Mega Boost</div>
+    <div id="megaCost">Cost: 250 Þ</div>
+    <button onclick="buyMega()">Buy</button>
+  </div>
+
+</div>
+
+<script>
+
+let points = 0;
+
+let power = 1;
+let multi = 1;
+let autoLevel = 0;
+
+let powerPrice = 10;
+let multiPrice = 50;
+let autoPrice = 100;
+let megaPrice = 250;
+
+function clickThorn(e){
+
+  points += power * multi;
+
+  updateUI();
+
+  spawnParticles(e);
+}
+
+function spawnParticles(e){
+
+  for(let i=0;i<8;i++){
+
+    let p = document.createElement("div");
+
+    p.className = "particle";
+
+    p.innerText = "Þ";
+
+    p.style.left = e.clientX + "px";
+    p.style.top = e.clientY + "px";
+
+    let angle = Math.random() * Math.PI * 2;
+
+    let dist = Math.random() * 100 + 20;
+
+    p.style.setProperty("--x",
+      Math.cos(angle) * dist + "px"
+    );
+
+    p.style.setProperty("--y",
+      Math.sin(angle) * dist + "px"
+    );
+
+    document.body.appendChild(p);
+
+    setTimeout(()=>{
+      p.remove();
+    },500);
+  }
+}
+
+function buyPower(){
+
+  if(points >= powerPrice){
+
+    points -= powerPrice;
+
+    power++;
+
+    powerPrice = Math.floor(powerPrice * 1.5);
+
+    updateUI();
+  }
+}
+
+function buyMulti(){
+
+  if(points >= multiPrice){
+
+    points -= multiPrice;
+
+    multi++;
+
+    multiPrice = Math.floor(multiPrice * 2);
+
+    updateUI();
+  }
+}
+
+function buyAuto(){
+
+  if(points >= autoPrice){
+
+    points -= autoPrice;
+
+    autoLevel++;
+
+    autoPrice = Math.floor(autoPrice * 2);
+
+    updateUI();
+  }
+}
+
+function buyMega(){
+
+  if(points >= megaPrice){
+
+    points -= megaPrice;
+
+    power += 5;
+
+    megaPrice = Math.floor(megaPrice * 3);
+
+    updateUI();
+  }
+}
+
+setInterval(()=>{
+
+  points += autoLevel;
+
+  updateUI();
+
+},1000);
+
+function updateUI(){
+
+  document.getElementById("points").innerText = Math.floor(points);
+
+  document.getElementById("power").innerText = power;
+
+  document.getElementById("multi").innerText = multi;
+
+  document.getElementById("auto").innerText = autoLevel;
+
+  document.getElementById("powerCost").innerText =
+    "Cost: " + powerPrice + " Þ";
+
+  document.getElementById("multiCost").innerText =
+    "Cost: " + multiPrice + " Þ";
+
+  document.getElementById("autoCost").innerText =
+    "Cost: " + autoPrice + " Þ";
+
+  document.getElementById("megaCost").innerText =
+    "Cost: " + megaPrice + " Þ";
+}
+
+updateUI();
+
+</script>
+
+</body>
+</html>
